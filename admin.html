@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wettleiter">
+<title>Müh Casino · Wettleiter</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--sub:light-dark(#6e6e73,#98989d);--sep:light-dark(#e5e5ea,#38383a);--fill:light-dark(#e9e9ee,#2c2c2e);--blue:#0a84ff;--green:#30d158;--red:#ff453a;--orange:#ff9f0a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:calc(90px + env(safe-area-inset-bottom));overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:flex-end;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 18px 10px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
+header div{flex:1}
+header small{display:block;font-size:13px;color:var(--sub);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+h1{margin:0;font-size:32px;line-height:1.1;font-weight:700;letter-spacing:-.02em}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--sub);text-transform:none;letter-spacing:0}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--orange)}
+.live.on::before{background:var(--green)}.live.off::before{background:var(--red)}
+.qh{width:36px;height:36px;border-radius:50%;background:var(--fill);font-weight:700;color:var(--blue);flex:none}
+main{max-width:640px;margin:0 auto;padding:4px 16px 20px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--fill);border-radius:10px;padding:2px;margin:6px 0 14px}
+.seg button{min-height:34px;border-radius:8px;font-size:15px;font-weight:600;color:var(--sub)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.sec{margin:18px 4px 6px;font-size:13px;color:var(--sub);text-transform:uppercase;letter-spacing:.04em}
+.card{background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.empty{color:var(--sub);text-align:center;padding:28px 10px}
+.bt .who{font-size:13px;color:var(--sub)}
+.bt .pick{font-size:20px;font-weight:700;margin:2px 0}
+.bt .nums{display:flex;justify-content:space-between;gap:8px;font-size:15px;color:var(--sub);font-variant-numeric:tabular-nums}
+.bt .nums b{color:var(--ink)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.btn{min-height:46px;border-radius:12px;font-weight:600;font-size:16px;background:var(--fill);color:var(--blue);padding:0 14px}
+.btn.g{background:var(--green);color:#fff}.btn.r{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+.btn.p{background:var(--blue);color:#fff}.btn.full{width:100%}
+.btn:disabled{opacity:.4}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600}
+.chip.won{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green)}
+.chip.lost{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+.chip.open{background:color-mix(in srgb,var(--orange) 18%,transparent);color:var(--orange)}
+.chip.locked{background:var(--fill);color:var(--sub)}
+.lnk{color:var(--blue);font-size:15px;min-height:36px}
+.mk h3{margin:0 0 2px;font-size:19px;line-height:1.25}
+.mk .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--sep);font-size:16px}
+.mk .row:first-of-type{border-top:0}
+.mk .row span:last-child{color:var(--sub);font-size:14px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mk .row.res{font-weight:700}
+.mk .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mk .tools .btn{min-height:40px;font-size:15px}
+.add{display:grid;grid-template-columns:minmax(0,1fr) 84px auto;gap:8px;margin-top:8px}
+input{width:100%;min-height:44px;border-radius:10px;border:0;background:var(--fill);padding:0 12px;font-size:16px}
+label{display:block;font-size:13px;color:var(--sub);margin:12px 4px 6px;text-transform:uppercase;letter-spacing:.04em}
+.optrow{display:grid;grid-template-columns:minmax(0,1fr) 84px 40px;gap:8px;margin-bottom:8px}
+.del{width:40px;height:44px;border-radius:10px;background:var(--fill);color:var(--red);font-size:22px}
+.ideas{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ideas button{padding:7px 12px;border-radius:999px;background:var(--fill);font-size:14px;color:var(--ink)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(3,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 85%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--sep)}
+nav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:50px;font-size:11px;font-weight:600;color:var(--sub)}
+nav button.on{color:var(--blue)}
+nav svg{width:26px;height:26px}
+nav i{position:absolute;top:0;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font:700 11px/18px -apple-system,sans-serif;font-style:normal;padding:0 5px}
+.sheet{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.4)}
+.sheet.on{display:flex}
+.sheet>div{width:min(100%,560px);max-height:85vh;overflow:auto;background:var(--bg);border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40%);opacity:.4}}
+.sheet h2{margin:0 0 6px;font-size:22px}
+.sheet p{margin:0 0 12px;color:var(--sub);font-size:15px}
+.sheet .list{display:grid;gap:8px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));z-index:30;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;font-weight:600;transition:.25s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.lock{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:var(--bg);padding:24px}
+.lock>div{width:min(100%,340px);text-align:center}
+.lock h2{font-size:26px;margin:10px 0 4px}
+.lock p{color:var(--sub);margin:0 0 18px}
+.foot{text-align:center;color:var(--sub);font-size:13px;margin-top:22px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div><small><span class="live" id="live">Verbinde…</span></small><h1 id="ttl">Wetten</h1></div><button class="qh" id="helpB" aria-label="Hilfe">?</button></header>
+
+<main>
+ <section id="tBets">
+  <div class="seg" role="tablist"><button class="on" data-f="open">Offen</button><button data-f="done">Entschieden</button></div>
+  <div id="bets"></div>
+ </section>
+ <section id="tMk" hidden><div id="mks"></div></section>
+ <section id="tNew" hidden>
+  <div class="card">
+   <label for="nQ" style="margin-top:0">Frage</label><input id="nQ" maxlength="120" placeholder="z. B. Wer singt zuerst Karaoke?">
+   <div class="ideas" id="ideas"></div>
+   <label for="nS">Untertitel (optional)</label><input id="nS" maxlength="140" placeholder="Kurze Erklärung">
+   <label>Antworten und Quoten</label>
+   <div id="nOpts"></div>
+   <button class="btn full" id="nAdd" style="margin-top:2px">+ Antwort</button>
+  </div>
+  <button class="btn p full" id="nCreate" style="min-height:52px">Wette anlegen</button>
+ </section>
+ <p class="foot">Müh Casino Wettleiter · Cockpit von Luca Kofler</p>
+</main>
+
+<nav>
+ <button class="on" data-t="Bets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Wetten<i id="badge" hidden>0</i></button>
+ <button data-t="Mk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Märkte</button>
+ <button data-t="New"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Neue Wette</button>
+</nav>
+
+<div class="sheet" id="sheet"><div id="sheetB"></div></div>
+<div class="toast" id="toast"></div>
+
+<div class="lock" id="lock"><div>
+ <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="color:var(--blue)"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+ <h2>Wettleiter</h2><p>PIN eingeben, um Wetten zu verwalten.</p>
+ <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" style="text-align:center;font-size:22px;letter-spacing:.3em">
+ <button class="btn p full" id="pinGo" style="margin-top:12px">Entsperren</button>
+ <p id="pinErr" style="color:var(--red);margin-top:10px" hidden>Falscher PIN.</p>
+</div></div>
+
+<script>
+{
+const SB='https://sjecnlygoqpsjdwdpjma.supabase.co/rest/v1/',KEY='sb_publishable_WU9z2-SyDBnLEX_JlqMJOQ_HE2U8eG3',PIN='4711';
+const $=id=>document.getElementById(id);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=v=>'€ '+(Math.round(v*100)/100).toLocaleString('de-AT',{minimumFractionDigits:2,maximumFractionDigits:2});
+const odd=o=>(+o).toFixed(2).replace('.',',');
+async function api(path,opt={}){const r=await fetch(SB+path,{...opt,headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=representation',...(opt.headers||{})}});
+ if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,160));return r.status===204?null:r.json()}
+let MK=[],BT=[],filt='open',tab='Bets',last='';
+let tT=0;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),2200)}
+
+/* PIN */
+let ok=false;try{ok=localStorage.getItem('mueh-admin')==='1'}catch(e){}
+function unlock(){ok=true;$('lock').hidden=true;try{localStorage.setItem('mueh-admin','1')}catch(e){}sync()}
+if(ok)$('lock').hidden=true;
+$('pinGo').onclick=()=>{if($('pin').value.trim()===PIN)unlock();else{$('pinErr').hidden=false;$('pin').value=''}};
+$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('pinGo').click()});
+
+/* Tabs */
+const TT={Bets:'Wetten',Mk:'Märkte',New:'Neue Wette'};
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;
+ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));['Bets','Mk','New'].forEach(k=>$('t'+k).hidden=k!==tab);$('ttl').textContent=TT[tab];scrollTo(0,0);render(true)});
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filt=b.dataset.f;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));render(true)});
+
+/* Daten */
+async function sync(){if(!ok)return;try{const[m,b]=await Promise.all([api('casino_markets?select=*&order=sort.asc,created_at.asc'),api('casino_bets?select=*&order=created_at.desc&limit=300')]);MK=m;BT=b;
+ $('live').className='live on';$('live').textContent='Live';render(false)}catch(e){$('live').className='live off';$('live').textContent='Keine Verbindung'}}
+function render(force){const sig=JSON.stringify([MK,BT,filt,tab]);if(!force&&sig===last)return;
+ const busy=document.activeElement&&document.activeElement.closest('#mks')&&document.activeElement.tagName==='INPUT';if(busy&&!force)return;last=sig;
+ const open=BT.filter(b=>b.status==='open');$('badge').hidden=!open.length;$('badge').textContent=open.length;
+ const list=filt==='open'?open:BT.filter(b=>b.status!=='open');
+ $('bets').innerHTML=list.length?list.map(b=>`<div class="card bt"><div class="who">${esc(b.player||'Felix')} · ${esc(b.q)}</div><div class="pick">${esc(b.label)}</div>
+  <div class="nums"><span>Einsatz <b>${fmt(b.stake)}</b> × ${odd(b.odds)}</span><span>Gewinn <b>${fmt(b.stake*b.odds)}</b></span></div>
+  ${b.status==='open'?`<div class="acts"><button class="btn r" data-bet="${b.id}" data-s="lost">Verloren</button><button class="btn g" data-bet="${b.id}" data-s="won">Gewonnen</button></div>`
+  :`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span class="chip ${b.status}">${b.status==='won'?'Gewonnen – ausgezahlt':'Verloren'}</span><button class="lnk" data-bet="${b.id}" data-s="open">Zurücksetzen</button></div>`}</div>`).join('')
+  :`<div class="empty">${filt==='open'?'Keine offenen Wetten. Sobald Felix wettet, taucht sie hier auf.':'Noch nichts entschieden.'}</div>`;
+ $('mks').innerHTML=MK.length?MK.map(m=>{const opts=m.opts||[],mb=BT.filter(b=>b.market_id===m.id);
+  const st=m.status==='open'?['open','Offen']:m.status==='locked'?['locked','Gesperrt']:['won','Entschieden'];
+  return`<div class="card mk"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><h3>${esc(m.q)}</h3><span class="chip ${st[0]}">${st[1]}</span></div>
+  ${m.sub?`<div style="color:var(--sub);font-size:14px;margin-bottom:6px">${esc(m.sub)}</div>`:''}
+  ${opts.map(o=>{const ob=mb.filter(b=>b.opt_id===o.id);const s=ob.reduce((a,b)=>a+ +b.stake,0);return`<div class="row${m.result===o.id?' res':''}"><span>${m.result===o.id?'✓ ':''}${esc(o.l)} · ${odd(o.o)}</span><span>${ob.length?ob.length+' Wette'+(ob.length>1?'n':'')+' · '+fmt(s):'–'}</span></div>`}).join('')}
+  ${m.status!=='settled'?`<div class="add"><input placeholder="Neue Antwort" data-an="${esc(m.id)}" maxlength="40"><input placeholder="Quote" data-aq="${esc(m.id)}" inputmode="decimal" value="3,00"><button class="btn" data-addopt="${esc(m.id)}">+</button></div>`:''}
+  <div class="tools">${m.status==='open'?`<button class="btn" data-mst="locked" data-mid="${esc(m.id)}">Sperren</button>`:m.status==='locked'?`<button class="btn" data-mst="open" data-mid="${esc(m.id)}">Öffnen</button>`:`<button class="btn" data-mst="open" data-mid="${esc(m.id)}">Neu öffnen</button>`}
+  ${m.status!=='settled'?`<button class="btn g" data-settle="${esc(m.id)}">Ergebnis eintragen</button>`:''}<button class="btn r" data-delm="${esc(m.id)}">Löschen</button></div></div>`}).join('')
+  :`<div class="empty">Noch keine Märkte. Leg unter „Neue Wette“ einen an.</div>`}
+
+/* Aktionen */
+async function act(fn,okMsg){try{await fn();if(okMsg)toast(okMsg);await sync();render(true)}catch(e){toast('Fehler: '+e.message.slice(0,60))}}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-bet]');if(b){const s=b.dataset.s;act(()=>api('casino_bets?id=eq.'+b.dataset.bet,{method:'PATCH',body:JSON.stringify({status:s,decided_at:s==='open'?null:new Date().toISOString()})}),s==='won'?'Als gewonnen bestätigt':s==='lost'?'Als verloren eingestuft':'Zurückgesetzt');return}
+ const ms=e.target.closest('[data-mst]');if(ms){act(()=>api('casino_markets?id=eq.'+encodeURIComponent(ms.dataset.mid),{method:'PATCH',body:JSON.stringify(ms.dataset.mst==='open'?{status:'open',result:null}:{status:ms.dataset.mst})}),ms.dataset.mst==='open'?'Markt geöffnet':'Markt gesperrt');return}
+ const ao=e.target.closest('[data-addopt]');if(ao){const id=ao.dataset.addopt,m=MK.find(x=>x.id===id),n=document.querySelector(`[data-an="${CSS.escape(id)}"]`).value.trim(),q=parseFloat(document.querySelector(`[data-aq="${CSS.escape(id)}"]`).value.replace(',','.'));
+  if(!n||!(q>1)){toast('Name und Quote über 1 eingeben');return}const opts=[...(m.opts||[]),{id:'o'+Date.now().toString(36),l:n,o:Math.round(q*100)/100}];
+  document.activeElement&&document.activeElement.blur();act(()=>api('casino_markets?id=eq.'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({opts})}),'Antwort hinzugefügt');return}
+ const se=e.target.closest('[data-settle]');if(se){const m=MK.find(x=>x.id===se.dataset.settle);
+  sheet(`<h2>Ergebnis eintragen</h2><p>${esc(m.q)}<br>Alle offenen Wetten auf diesen Markt werden entschieden und sofort ausgezahlt.</p><div class="list">${(m.opts||[]).map(o=>`<button class="btn" style="text-align:left" data-res="${esc(o.id)}" data-rm="${esc(m.id)}">${esc(o.l)}</button>`).join('')}<button class="btn r" data-close>Abbrechen</button></div>`);return}
+ const rs=e.target.closest('[data-res]');if(rs){const mid=rs.dataset.rm,r=rs.dataset.res,now=new Date().toISOString(),me=encodeURIComponent(mid);closeSheet();
+  act(async()=>{await api(`casino_bets?market_id=eq.${me}&status=eq.open&opt_id=eq.${encodeURIComponent(r)}`,{method:'PATCH',body:JSON.stringify({status:'won',decided_at:now})});
+   await api(`casino_bets?market_id=eq.${me}&status=eq.open`,{method:'PATCH',body:JSON.stringify({status:'lost',decided_at:now})});
+   await api('casino_markets?id=eq.'+me,{method:'PATCH',body:JSON.stringify({status:'settled',result:r})})},'Ergebnis eingetragen');return}
+ const dm=e.target.closest('[data-delm]');if(dm){const m=MK.find(x=>x.id===dm.dataset.delm);
+  sheet(`<h2>Markt löschen?</h2><p>„${esc(m.q)}“ verschwindet aus dem Casino. Bereits platzierte Wetten bleiben in der Liste.</p><div class="list"><button class="btn r" data-delok="${esc(m.id)}">Löschen</button><button class="btn" data-close>Abbrechen</button></div>`);return}
+ const dk=e.target.closest('[data-delok]');if(dk){closeSheet();act(()=>api('casino_markets?id=eq.'+encodeURIComponent(dk.dataset.delok),{method:'DELETE'}),'Markt gelöscht');return}
+ if(e.target.closest('[data-close]')||e.target.id==='sheet')closeSheet()});
+function sheet(h){$('sheetB').innerHTML=h;$('sheet').classList.add('on')}
+function closeSheet(){$('sheet').classList.remove('on')}
+
+/* Neue Wette */
+const IDEAS=[['Wer trinkt das nächste Bier auf ex?',[]],['Wie viele Bier trinkt Felix heute?',[['Unter 5',2.5],['5–9',1.8],['10 oder mehr',3.5]]],['Wer singt zuerst Karaoke?',[]],['Kotzt heute wer?',[['Ja',2.4],['Nein',1.55]]],['Wer geht als Letzter heim?',[]]];
+$('ideas').innerHTML=IDEAS.map((x,i)=>`<button data-idea="${i}">${esc(x[0])}</button>`).join('');
+function optRow(l='',o=''){const d=document.createElement('div');d.className='optrow';d.innerHTML=`<input placeholder="Antwort" maxlength="40" value="${esc(l)}"><input placeholder="Quote" inputmode="decimal" value="${esc(o)}"><button class="del" aria-label="Antwort entfernen">×</button>`;$('nOpts').appendChild(d)}
+function resetNew(){$('nQ').value='';$('nS').value='';$('nOpts').innerHTML='';optRow('Ja','2,00');optRow('Nein','1,80')}
+resetNew();
+$('nAdd').onclick=()=>optRow('','2,00');
+$('nOpts').addEventListener('click',e=>{if(e.target.closest('.del'))e.target.closest('.optrow').remove()});
+$('ideas').addEventListener('click',e=>{const b=e.target.closest('[data-idea]');if(!b)return;const[q,o]=IDEAS[+b.dataset.idea];$('nQ').value=q;if(o.length){$('nOpts').innerHTML='';o.forEach(([l,v])=>optRow(l,String(v).replace('.',',')))}
+ else{$('nOpts').innerHTML='';[['Felix',3],['Luca',3.5]].forEach(([l,v])=>optRow(l,v.toFixed(2).replace('.',',')))}});
+$('nCreate').onclick=()=>{const q=$('nQ').value.trim();const opts=[...$('nOpts').querySelectorAll('.optrow')].map((r,i)=>{const[a,b]=r.querySelectorAll('input');return{id:'o'+(i+1),l:a.value.trim(),o:Math.round(parseFloat(b.value.replace(',','.'))*100)/100}}).filter(o=>o.l&&o.o>1);
+ if(!q){toast('Bitte eine Frage eingeben');return}if(opts.length<2){toast('Mindestens 2 Antworten mit Quote über 1');return}
+ const sort=(MK.reduce((a,m)=>Math.max(a,m.sort||0),0))+1;
+ act(()=>api('casino_markets',{method:'POST',body:JSON.stringify({id:'m'+Date.now().toString(36),q,sub:$('nS').value.trim(),opts,status:'open',sort})}),'Wette angelegt – Felix sieht sie sofort').then(()=>{resetNew();document.querySelector('nav [data-t="Mk"]').click()})};
+
+/* Hilfe */
+$('helpB').onclick=()=>sheet(`<h2>So funktioniert's</h2>
+ <p><b>Wetten</b>: Hier landet jede Wette, die Felix (oder wer im Casino spielt) platziert. Tipp auf <b>Gewonnen</b> und der Gewinn wird ihm im Casino automatisch gutgeschrieben, auf <b>Verloren</b> ist der Einsatz weg. Unter „Entschieden“ kannst du Fehler mit <b>Zurücksetzen</b> korrigieren, ein Gewinn wird dann wieder abgezogen.</p>
+ <p><b>Märkte</b>: Alle Wetten, die im Casino angeboten werden. <b>Sperren</b> = niemand kann mehr setzen. <b>Ergebnis eintragen</b> entscheidet alle offenen Wetten des Markts auf einmal. Mit „+“ kommen neue Antworten dazu, z. B. weitere Namen.</p>
+ <p><b>Neue Wette</b>: Frage, Antworten und Quoten eingeben. Gewinn = Einsatz × Quote. Die Wette erscheint sofort im Casino.</p>
+ <p>Alles synchronisiert sich alle paar Sekunden. Nur Spielgeld. Cockpit von Luca Kofler.</p>
+ <div class="list"><button class="btn p" data-close>Alles klar</button></div>`);
+
+sync();setInterval(sync,4000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+}
+</script>
+</body>
+</html>

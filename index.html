@@ -761,6 +761,11 @@ body:not(.v-slot) #game,body:not(.v-slot) .fsfx{display:none}
 
 <!-- WETTEN -->
 <style>
+.wlive{flex:none;display:inline-flex;align-items:center;gap:6px;font:600 14px Fredoka,sans-serif;color:#d9cce8}
+.wlive::before{content:"";width:10px;height:10px;border-radius:50%;background:#ffb020}
+.wlive.on::before{background:#2fd36a;box-shadow:0 0 8px #2fd36a}.wlive.off::before{background:#ff4f6e}
+#gToast{position:fixed;left:50%;top:18px;z-index:80;transform:translate(-50%,-30px);opacity:0;pointer-events:none;transition:.3s cubic-bezier(.3,1.5,.5,1);background:#1b1228;color:#ffd23f;border:3px solid #ffd23f;border-radius:999px;padding:10px 22px;font:400 20px "Luckiest Guy",sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5);white-space:nowrap}
+#gToast.on{opacity:1;transform:translate(-50%,0)}
 .wlay{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:820px){.wlay{grid-template-columns:minmax(0,1fr)}}
 .mk{margin-bottom:14px}
@@ -790,7 +795,7 @@ body:not(.v-slot) #game,body:not(.v-slot) .fsfx{display:none}
 .s.won{color:#2fd36a}.s.lost{color:#ff6b8b}.s.open{color:#ffd23f}
 </style>
 <div class="view" id="vwetten">
- <header class="vh"><button class="bk" data-go="lobby">‹ Lobby</button><h1 class="lg">Party-Wetten</h1><div class="vbal"><small>Spielgeld</small><b class="balv">€ 0,00</b></div><button class="qh lg" data-help="wetten" aria-label="Hilfe">?</button></header>
+ <header class="vh"><button class="bk" data-go="lobby">‹ Lobby</button><h1 class="lg">Party-Wetten</h1><span class="wlive" id="wLive">…</span><div class="vbal"><small>Spielgeld</small><b class="balv">€ 0,00</b></div><button class="qh lg" data-help="wetten" aria-label="Hilfe">?</button></header>
  <div class="vwrap">
   <div class="wlay">
    <div id="wMarkets"></div>
@@ -923,6 +928,7 @@ body:not(.v-slot) #game,body:not(.v-slot) .fsfx{display:none}
 </div>
 <div class="flash" id="flash"></div>
 <div class="rain" id="rain"></div>
+<div id="gToast" role="status"></div>
 
 <script>
 {
@@ -1197,7 +1203,7 @@ function go(v){if(!VIEWS.includes(v))v='lobby';
  VIEWS.forEach(x=>document.body.classList.toggle('v-'+x,x===v));
  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v'+v));
  if(v!=='slot'&&st.auto>0){st.auto=0}
- if(v==='slot')fit();if(v==='wetten')wRender();if(v==='roulette')rRender();
+ if(v==='slot')fit();if(v==='wetten')wRender(true);if(v==='roulette')rRender();
  upd()}
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const v=b.dataset.go;if(location.hash==='#'+v)go(v);else location.hash=v});
@@ -1213,7 +1219,7 @@ const HELP={
  lobby:['Müh Casino','<p>Wähl oben ein Spiel aus. Alle Spiele teilen sich dasselbe Spielgeld, das in diesem Browser gespeichert bleibt.</p><ul><li><b>Le Felix</b>: Slot mit Freispielen. Regeln über das Menü im Slot.</li><li><b>Felix Roulette</b>: Chips setzen, Rad drehen.</li><li><b>Felix Black Jack</b>: näher an 21 als der Dealer, ohne drüber.</li><li><b>Party-Wetten</b>: Wetten auf die Feier, das Ergebnis trägt der Wettleiter ein.</li></ul><p style="font-size:14px;opacity:.8">Nur Spielgeld, kein echtes Geld. Cockpit von Luca Kofler.</p>'],
  roulette:['Roulette-Regeln','<ul><li>Chip-Wert unten wählen, dann aufs Feld tippen. Mehrmals tippen = mehr Chips.</li><li><b>Zahl</b> (0–36): 35 zu 1.</li><li><b>Dutzend</b> (1–12, 13–24, 25–36) und <b>Kolonne</b> (2:1): 2 zu 1.</li><li><b>Rot/Schwarz, Gerade/Ungerade, 1–18/19–36</b>: 1 zu 1. Bei der 0 verlieren diese.</li><li><b>Zurück</b> nimmt den letzten Chip weg, <b>Löschen</b> alle, <b>Nochmal</b> setzt die letzte Runde erneut.</li></ul>'],
  blackjack:['Black-Jack-Regeln','<ul><li>Ziel: näher an 21 als Dealer Felix, ohne über 21 zu kommen.</li><li>Bildkarten zählen 10, Ass 1 oder 11.</li><li><b>Karte</b> = noch eine Karte, <b>Stehen</b> = fertig, <b>Verdoppeln</b> = Einsatz verdoppeln, genau eine Karte noch (nur mit 2 Karten).</li><li>Blackjack (Ass + 10er mit 2 Karten) zahlt 3 zu 2, normaler Gewinn 1 zu 1, Gleichstand = Einsatz zurück.</li><li>Der Dealer zieht bis 16 und steht ab 17. Gespielt wird mit 6 Decks, ohne Split und Versicherung.</li></ul>'],
- wetten:['Party-Wetten','<ul><li>Tipp auf eine Quote, Einsatz eingeben, <b>Wette platzieren</b>. Möglicher Gewinn = Einsatz × Quote.</li><li>Bei „Wer fällt als erstes aus?“ kannst du weitere Namen dazuschreiben.</li><li>Wenn das Ergebnis feststeht, tippt der Wettleiter auf <b>Ergebnis eintragen</b>. Dann werden alle Wetten dieses Markts ausgezahlt.</li><li>Mit <b>Neu öffnen</b> kann man den Markt nochmal spielen.</li><li>Wetten und Namen bleiben in diesem Browser gespeichert.</li></ul>']};
+ wetten:['Party-Wetten','<ul><li>Tipp auf eine Quote, Einsatz und Namen eingeben, <b>Wette platzieren</b>. Möglicher Gewinn = Einsatz × Quote.</li><li>Die Wetten kommen live vom <b>Wettleiter</b>: Er legt neue Wetten an, sperrt sie und entscheidet, wer gewonnen hat.</li><li>Gewinne werden automatisch deinem Spielgeld gutgeschrieben, egal in welchem Spiel du gerade bist.</li><li>Der grüne Punkt oben zeigt, dass die Verbindung steht.</li></ul>']};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-help]');if(!b)return;const h=HELP[b.dataset.help];$('ghT').textContent=h[0];$('ghB').innerHTML=h[1];openOv('ovGHelp')});
 
 /* ===== Roulette ===== */
@@ -1311,46 +1317,56 @@ async function bjEnd(){bj.hide=false;bjRender();const p=hv(bj.p),d=hv(bj.d),pb=i
  bj.phase='done';bjRender()}
 bjRender();
 
-/* ===== Party-Wetten ===== */
-let W={names:['Felix','Luca'],bets:[],res:{}};
-try{const s=JSON.parse(localStorage.getItem('lefelix-wetten')||'null');if(s&&Array.isArray(s.names)){W=Object.assign(W,s)}}catch(e){}
-const wSave=()=>{try{localStorage.setItem('lefelix-wetten',JSON.stringify(W))}catch(e){}};
-function oddsFor(n){if(n==='Felix')return 4.5;let h=0;for(const ch of n.toLowerCase())h=(h*31+ch.charCodeAt(0))>>>0;return Math.round((2.2+(h%50)/10)*100)/100}
-function markets(){return[
- {id:'aus',q:'Wer fällt heute als erstes aus?',sub:'Wer zuerst schlafen geht oder nicht mehr kann.',opts:W.names.map(n=>({id:n,l:n,o:oddsFor(n)}))},
- {id:'feier',q:'Übersteht Felix die Feier?',sub:'Ist das Geburtstagskind beim letzten Bier noch dabei?',opts:[{id:'ja',l:'Ja, bis zum Schluss',o:2.2},{id:'nein',l:'Nein, er schläft vorher ein',o:1.7}]},
- {id:'damen',q:'Wie viele Damen verführt Felix heute?',sub:'Gezählt wird, was der Wettleiter gelten lässt.',opts:[{id:'0',l:'Keine',o:1.35},{id:'1',l:'1 Dame',o:3.2},{id:'2',l:'2 Damen',o:7.5},{id:'3',l:'3 oder mehr',o:21}]}]}
-let wSel=null,wStake=10;
-function wRender(){const ms=markets();
- $('wMarkets').innerHTML=ms.map(m=>{const r=W.res[m.id];return`<section class="panel mk"><h3>${esc(m.q)}</h3><div class="sub">${esc(m.sub)}</div>
-  <div class="opts">${m.opts.map(o=>`<button class="opt${wSel&&wSel.m===m.id&&wSel.o===o.id?' sel':''}${r===o.id?' win':''}" data-m="${m.id}" data-o="${esc(o.id)}"${r!==undefined?' disabled':''}><span>${esc(o.l)}</span><b>${o.o.toFixed(2).replace('.',',')}</b></button>`).join('')}</div>
-  <div class="mkfoot">${m.id==='aus'&&r===undefined?`<div class="addn"><input id="wName" maxlength="20" placeholder="Name hinzufügen" aria-label="Name hinzufügen"><button class="gbtn alt" id="wAdd" style="font-size:16px;min-height:44px">+</button></div>`:''}
-  ${r!==undefined?`<span class="res">Ergebnis: ${esc((m.opts.find(o=>o.id===r)||{l:r}).l)}</span><button class="lnk" data-reopen="${m.id}">Neu öffnen</button>`:`<button class="lnk" data-settle="${m.id}">Ergebnis eintragen</button>`}</div></section>`}).join('');
- const sel=wSel&&ms.find(m=>m.id===wSel.m),so=sel&&sel.opts.find(o=>o.id===wSel.o);
- $('wSlip').innerHTML=`<h3>Wettschein</h3>`+(so?`<div class="pick"><small>${esc(sel.q)}</small><b>${esc(so.l)}</b> · Quote ${so.o.toFixed(2).replace('.',',')}</div>
+/* ===== Party-Wetten (live über den Wettleiter) ===== */
+const SB='https://sjecnlygoqpsjdwdpjma.supabase.co/rest/v1/',SBK='sb_publishable_WU9z2-SyDBnLEX_JlqMJOQ_HE2U8eG3';
+async function api(path,opt={}){const r=await fetch(SB+path,{...opt,headers:{apikey:SBK,'Content-Type':'application/json',Prefer:'return=representation',...(opt.headers||{})}});
+ if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,140));return r.status===204?null:r.json()}
+let DEV='',PNAME='Felix',CRED={};
+try{DEV=localStorage.getItem('lefelix-dev')||'';PNAME=localStorage.getItem('lefelix-name')||'Felix';CRED=JSON.parse(localStorage.getItem('lefelix-cred')||'{}')}catch(e){}
+if(!DEV){DEV='d'+Math.random().toString(36).slice(2,10);try{localStorage.setItem('lefelix-dev',DEV)}catch(e){}}
+const credSave=()=>{try{localStorage.setItem('lefelix-cred',JSON.stringify(CRED))}catch(e){}};
+const odd=o=>(+o).toFixed(2).replace('.',',');
+let MK=[],MB=[],wOnline=null,wSel=null,wStake=10,sigM='',sigB='';
+let gT=0;function gToast(t){const e=$('gToast');e.textContent=t;e.classList.add('on');clearTimeout(gT);gT=setTimeout(()=>e.classList.remove('on'),3500)}
+async function wSync(){try{const[m,b]=await Promise.all([api('casino_markets?select=*&order=sort.asc,created_at.asc'),api('casino_bets?select=*&device=eq.'+DEV+'&order=created_at.desc')]);
+  MK=m;MB=b;wOnline=true;wCredit()}catch(e){wOnline=false}
+ const l=$('wLive');l.className='wlive '+(wOnline?'on':'off');l.textContent=wOnline?'Live':'Offline';wRender(false)}
+function wCredit(){let plus=0,minus=0;for(const b of MB){const amt=Math.round(b.stake*b.odds*100)/100;
+  if(b.status==='won'&&!CRED[b.id]){CRED[b.id]=amt;plus+=amt}else if(b.status!=='won'&&CRED[b.id]){minus+=CRED[b.id];delete CRED[b.id]}}
+ if(!plus&&!minus)return;credSave();st.bal=Math.round((st.bal+plus-minus)*100)/100;save();upd();
+ if(plus){confetti(90);sfx('big');gToast('Wette gewonnen! +'+fmt(plus)+' Spielgeld');if(document.body.classList.contains('v-slot'))say('Saufn, Oida!','cheer',2500)}else gToast('Wette korrigiert: −'+fmt(minus))}
+function wRender(force){
+ const sM=JSON.stringify([MK,wSel,wOnline===false&&!MK.length]);if(force||sM!==sigM){sigM=sM;
+  $('wMarkets').innerHTML=(!MK.length&&wOnline===false)?`<section class="panel mk"><h3>Keine Verbindung</h3><div class="sub">Die Wetten laufen live über den Wettleiter. Internet prüfen und neu laden.</div></section>`
+  :MK.length?MK.map(m=>{const opts=m.opts||[],closed=m.status!=='open';return`<section class="panel mk"><h3>${esc(m.q)}</h3>${m.sub?`<div class="sub">${esc(m.sub)}</div>`:''}
+   <div class="opts">${opts.map(o=>`<button class="opt${wSel&&wSel.m===m.id&&wSel.o===o.id?' sel':''}${m.result===o.id?' win':''}" data-m="${esc(m.id)}" data-o="${esc(o.id)}"${closed?' disabled':''}><span>${esc(o.l)}</span><b>${odd(o.o)}</b></button>`).join('')}</div>
+   ${m.status==='settled'?`<div class="mkfoot"><span class="res">Ergebnis: ${esc((opts.find(o=>o.id===m.result)||{l:'–'}).l)}</span></div>`:m.status==='locked'?`<div class="mkfoot"><span class="res" style="background:#8a7aa8">Wetten geschlossen</span></div>`:''}</section>`}).join('')
+  :`<section class="panel mk"><h3>Gleich geht's los</h3><div class="sub">Der Wettleiter legt gerade die Wetten an.</div></section>`}
+ const sB=JSON.stringify(MB);if(force||sB!==sigB){sigB=sB;
+  $('wMine').innerHTML=MB.length?MB.map(b=>`<div class="bet"><span><b>${esc(b.label)}</b><br><small>${esc(b.q)} · ${fmt(b.stake)} × ${odd(b.odds)}</small></span><span class="s ${b.status}">${b.status==='open'?'offen<br>'+fmt(b.stake*b.odds):b.status==='won'?'gewonnen<br>+'+fmt(b.stake*b.odds):'verloren'}</span></div>`).join('')
+  :'<p style="color:#d9cce8;margin:6px 0 0">Noch keine Wetten.</p>'}
+ const sel=wSel&&MK.find(m=>m.id===wSel.m&&m.status==='open'),so=sel&&(sel.opts||[]).find(o=>o.id===wSel.o);
+ if(wSel&&!so){wSel=null;wSlip()}
+ const lo=MB.filter(b=>b.status==='open').length,t=document.querySelector('[data-go="wetten"] small');if(t)t.textContent=lo?`${lo} offene Wette${lo>1?'n':''} · live`:'Live-Wetten vom Wettleiter'}
+function wSlip(msg){const sel=wSel&&MK.find(m=>m.id===wSel.m),so=sel&&(sel.opts||[]).find(o=>o.id===wSel.o);
+ $('wSlip').innerHTML=`<h3>Wettschein</h3>`+(so?`<div class="pick"><small>${esc(sel.q)}</small><b>${esc(so.l)}</b> · Quote ${odd(so.o)}</div>
   <div class="stake"><input id="wSt" type="number" inputmode="decimal" min="1" step="1" value="${wStake}" aria-label="Einsatz in Euro"></div>
   <div class="quick"><button data-q="5">+5</button><button data-q="10">+10</button><button data-q="50">+50</button><button data-q="0">Leeren</button></div>
-  <p style="margin:6px 0 10px">Möglicher Gewinn: <b style="color:#ffd23f" id="wPot">${fmt(wStake*so.o)}</b></p><button class="gbtn" id="wPlace" style="width:100%">Wette platzieren</button>`
-  :`<p style="margin:0;color:#d9cce8">Tipp auf eine Quote, dann landet sie hier.</p>`);
- const mine=W.bets.slice().reverse();
- $('wMine').innerHTML=mine.length?mine.map(b=>`<div class="bet"><span><b>${esc(b.l)}</b><br><small>${esc(b.q)} · ${fmt(b.st)} × ${b.o.toFixed(2).replace('.',',')}</small></span><span class="s ${b.s}">${b.s==='open'?'offen<br>'+fmt(b.st*b.o):b.s==='won'?'gewonnen<br>+'+fmt(b.st*b.o):'verloren'}</span></div>`).join(''):'<p style="color:#d9cce8;margin:6px 0 0">Noch keine Wetten.</p>';
- const lo=W.bets.filter(b=>b.s==='open').length;const t=document.querySelector('[data-go="wetten"] small');if(t)t.textContent=lo?`${lo} offene Wette${lo>1?'n':''}`:'Wer fällt zuerst aus? Übersteht Felix die Feier?'}
-$('vwetten').addEventListener('click',e=>{const o=e.target.closest('[data-o]');
- if(o&&!o.disabled){wSel={m:o.dataset.m,o:o.dataset.o};wRender();if(innerWidth<820)$('wSlip').scrollIntoView({behavior:'smooth',block:'center'});return}
- const q=e.target.closest('[data-q]');if(q){wStake=+q.dataset.q?Math.max(0,(+$('wSt').value||0))+ +q.dataset.q:0;wRender();return}
- if(e.target.id==='wAdd'){const v=$('wName').value.trim();if(v&&!W.names.some(n=>n.toLowerCase()===v.toLowerCase())){W.names.push(v);wSave();wRender()}return}
- if(e.target.id==='wPlace'){const m=markets().find(x=>x.id===wSel.m),op=m.opts.find(x=>x.id===wSel.o);const v=Math.round((+$('wSt').value||0)*100)/100;
-  if(v<=0){return}if(!take(v)){$('wSlip').querySelector('p').textContent='Zu wenig Spielgeld!';return}
-  W.bets.push({m:m.id,id:op.id,q:m.q,l:op.l,o:op.o,st:v,s:'open'});wSave();wSel=null;sfx('win',1);wRender();return}
- const st_=e.target.closest('[data-settle]');if(st_){const m=markets().find(x=>x.id===st_.dataset.settle);$('pickT').textContent='Ergebnis eintragen';$('pickS').textContent=m.q;
-  $('pickO').innerHTML=m.opts.map(o=>`<button class="opt" data-res="${esc(o.id)}" data-rm="${m.id}"><span>${esc(o.l)}</span></button>`).join('');openOv('ovPick');return}
- const ro=e.target.closest('[data-reopen]');if(ro){delete W.res[ro.dataset.reopen];wSave();wRender()}});
-$('vwetten').addEventListener('input',e=>{if(e.target.id==='wSt'){wStake=+e.target.value||0;const m=markets().find(x=>x.id===wSel.m),op=m.opts.find(x=>x.id===wSel.o);$('wPot').textContent=fmt(wStake*op.o)}});
-$('vwetten').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='wName')$('wAdd').click()});
-$('pickO').addEventListener('click',e=>{const b=e.target.closest('[data-res]');if(!b)return;const mid=b.dataset.rm,r=b.dataset.res;W.res[mid]=r;let won=0;
- W.bets.forEach(x=>{if(x.m===mid&&x.s==='open'){if(x.id===r){x.s='won';won+=x.st*x.o}else x.s='lost'}});
- if(won>0){pay(won);confetti(80);sfx('big')}wSave();closeOv('ovPick');wRender()});
-wRender();
+  <div class="stake"><input id="wNm" maxlength="24" value="${esc(PNAME)}" aria-label="Dein Name" placeholder="Dein Name"></div>
+  <p style="margin:6px 0 10px" id="wInfo">${msg?esc(msg):`Möglicher Gewinn: <b style="color:#ffd23f" id="wPot">${fmt(wStake*so.o)}</b>`}</p><button class="gbtn" id="wPlace" style="width:100%">Wette platzieren</button>`
+  :`<p style="margin:0;color:#d9cce8">Tipp auf eine Quote, dann landet sie hier. Entschieden wird vom Wettleiter, Gewinne landen automatisch auf deinem Spielgeld.</p>`)}
+$('vwetten').addEventListener('click',async e=>{const o=e.target.closest('[data-o]');
+ if(o&&!o.disabled){wSel={m:o.dataset.m,o:o.dataset.o};wRender(true);wSlip();if(innerWidth<820)$('wSlip').scrollIntoView({behavior:'smooth',block:'center'});return}
+ const q=e.target.closest('[data-q]');if(q){wStake=+q.dataset.q?Math.max(0,(+$('wSt').value||0))+ +q.dataset.q:0;$('wSt').value=wStake;const so=(MK.find(m=>m.id===wSel.m).opts||[]).find(x=>x.id===wSel.o);if($('wPot'))$('wPot').textContent=fmt(wStake*so.o);return}
+ if(e.target.id==='wPlace'){const m=MK.find(x=>x.id===wSel.m),op=m&&(m.opts||[]).find(x=>x.id===wSel.o);const v=Math.round((+$('wSt').value||0)*100)/100;
+  if(!op||m.status!=='open'){wSlip('Diese Wette ist gerade geschlossen.');return}if(v<=0)return;if(!take(v)){wSlip('Zu wenig Spielgeld!');return}
+  const nm=($('wNm').value.trim()||'Felix').slice(0,24);e.target.disabled=true;
+  try{await api('casino_bets',{method:'POST',body:JSON.stringify({market_id:m.id,opt_id:op.id,q:m.q,label:op.l,odds:op.o,stake:v,player:nm,device:DEV})});
+   PNAME=nm;try{localStorage.setItem('lefelix-name',nm)}catch(_){}wSel=null;sfx('win',1);gToast('Wette platziert! Viel Glück, Oida.');wSlip();await wSync()}
+  catch(err){pay(v);wSlip('Hat nicht geklappt, bitte nochmal probieren.')}}});
+$('vwetten').addEventListener('input',e=>{if(e.target.id==='wSt'){wStake=+e.target.value||0;const so=(MK.find(m=>m.id===wSel.m).opts||[]).find(x=>x.id===wSel.o);if($('wPot'))$('wPot').textContent=fmt(wStake*so.o)}});
+wSlip();wSync();setInterval(wSync,4000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wSync()});
 
 go(location.hash.slice(1)||'lobby');
 }
